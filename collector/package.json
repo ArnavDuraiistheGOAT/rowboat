@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/index.mjs",
-    "report": "node --env-file-if-exists=.env src/report.mjs"
+    "report": "node --env-file-if-exists=.env src/report.mjs",
+    "dev": "node --env-file-if-exists=.env src/server.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^12.2.0",
