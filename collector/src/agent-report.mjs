@@ -1,5 +1,20 @@
 import Database from 'better-sqlite3'
-import { resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const directoryPath = resolve(here, '../agents.json')
+
+function loadDirectory() {
+  try {
+    const parsed = JSON.parse(readFileSync(directoryPath, 'utf8'))
+    return Array.isArray(parsed.agents) ? parsed.agents : []
+  } catch (error) {
+    if (error.code === 'ENOENT') return []
+    throw error
+  }
+}
 
 export function getAgentReport(databasePath) {
   const db = new Database(resolve(databasePath), { readonly: true })
@@ -16,7 +31,11 @@ export function getAgentReport(databasePath) {
       groups.get(row.agent_id).push(row)
     }
 
-    return [...groups.entries()].map(([agentId, invocations]) => {
+    const directory = new Map(loadDirectory().map((agent) => [agent.id, agent.name]))
+    const allAgentIds = new Set([...directory.keys(), ...groups.keys()])
+
+    return [...allAgentIds].map((agentId) => {
+      const invocations = groups.get(agentId) ?? []
       const done = invocations.filter((row) => row.state === 'done')
       const failed = invocations.filter((row) => row.state === 'failed')
       const cancelled = invocations.filter((row) => row.state === 'cancelled')
@@ -28,6 +47,7 @@ export function getAgentReport(databasePath) {
 
       return {
         agentId,
+        name: directory.get(agentId) ?? `Unresolved agent (${agentId.slice(0, 8)})`,
         total: invocations.length,
         done: done.length,
         failed: failed.length,
@@ -41,7 +61,7 @@ export function getAgentReport(databasePath) {
           ? durations.reduce((sum, value) => sum + value, 0) / durations.length
           : null,
       }
-    }).sort((a, b) => b.total - a.total)
+    }).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
   } finally {
     db.close()
   }
