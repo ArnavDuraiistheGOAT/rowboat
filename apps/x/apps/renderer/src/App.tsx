@@ -3723,7 +3723,7 @@ function App() {
               )}
               {sectionMounted('spaces') && (
                 <KeepAliveSection visible={activeMiddle === 'spaces'}>
-                <SpacesPage {...{ active: activeMiddle === 'spaces', setMenuSettings, spaceSelection, selectSpace, railSelection, setRailSelection, navigateToView, openSpace, openBrowse, openAgents, openChart, openActivity, openAssistantRun }} />
+                <SpacesPage {...{ active: activeMiddle === 'spaces', setMenuSettings, spaceSelection, selectSpace, railSelection, setRailSelection, navigateToView, openSpace, openBrowse, openAgents, openReliability, openChart, openActivity, openAssistantRun }} />
                 </KeepAliveSection>
               )}
               {sectionMounted('email') && (
