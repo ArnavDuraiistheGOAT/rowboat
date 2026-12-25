@@ -7,7 +7,7 @@ import Database from 'better-sqlite3'
 import { getAgentReport } from './agent-report.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const webRoot = resolve(here, '../web')
+const webRoot = resolve(here, '../../web')
 const databasePath = resolve(process.env.DATABASE_PATH ?? './data/agent-reliability.sqlite')
 const port = Number(process.env.PORT ?? 4173)
 const host = process.env.HOST ?? '127.0.0.1'
