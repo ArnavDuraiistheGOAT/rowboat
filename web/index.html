@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light"><title>Rowboat · Agent Reliability</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">R</span><span>ROWBOAT<span class="brand-sub">RELIABILITY</span></span></div>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-item active" href="#overview"><span>◫</span> Overview</a>
+    <a class="nav-item" href="#agents"><span>◎</span> Agents <span class="nav-count" id="agent-count">—</span></a>
+    <a class="nav-item" href="#activity"><span>↗</span> Invocations</a>
+    <div class="sidebar-bottom"><span class="live-dot"></span> Local collector <span class="local-tag">LOCAL</span></div>
+  </aside>
+  <main>
+    <header class="topbar"><div><div class="eyebrow">WORKSPACE ANALYTICS</div><h1>Agent reliability</h1></div><div class="top-actions"><span id="connection" class="connection"><i></i> Connecting</span><button id="refresh" class="refresh">↻ <span>Refresh</span></button></div></header>
+    <section class="intro"><div><h2>Performance overview</h2><p>Operational performance across the agents observed by your collector.</p></div><div class="updated">LAST UPDATED <strong id="updated">—</strong></div></section>
+    <section class="metrics">
+      <article class="metric"><div class="metric-label">TOTAL INVOCATIONS <span>↗</span></div><div class="metric-value" id="total">—</div><div class="metric-foot" id="total-foot">All recorded activity</div></article>
+      <article class="metric"><div class="metric-label">OPERATIONAL SUCCESS</div><div class="metric-value" id="success">—</div><div class="metric-foot">Done ÷ (done + failed)</div></article>
+      <article class="metric"><div class="metric-label">AVG. COMPLETION TIME</div><div class="metric-value" id="average">—</div><div class="metric-foot">Completed invocations</div></article>
+      <article class="metric"><div class="metric-label">ACTIVE NOW</div><div class="metric-value" id="active">—</div><div class="metric-foot">Queued, pending, working or waiting</div></article>
+    </section>
+    <section class="split">
+      <article class="panel"><div class="panel-head"><div><h3>Invocation outcomes</h3><p>Distribution of recorded statuses</p></div><span class="tiny-label">ALL TIME</span></div><div class="outcome-wrap"><div class="donut" id="donut"><div><strong id="outcome-total">0</strong><span>INVOCATIONS</span></div></div><div class="legend" id="legend"></div></div></article>
+      <article class="panel"><div class="panel-head"><div><h3>Duration benchmarks</h3><p>End-to-end elapsed time, including queue time</p></div><span class="tiny-label">DONE ONLY</span></div><div class="benchmarks"><div><span>Average</span><strong id="bench-average">—</strong></div><div><span>Median</span><strong id="median">—</strong></div><div><span>90th percentile</span><strong id="p90">—</strong></div></div><div class="note">Answer accuracy is not measured. A successful status does not establish that an answer was correct.</div></article>
+    </section>
+    <section id="agents" class="section"><div class="section-head"><div><h2>Agent directory</h2><p>Agents found in the local directory or invocation history.</p></div><span class="section-meta" id="agents-meta">—</span></div><div class="agent-grid" id="agent-grid"><div class="empty">Loading agent directory…</div></div></section>
+    <section id="activity" class="section"><div class="section-head"><div><h2>Recent invocations</h2><p>Latest recorded tasks from your configured spaces.</p></div><span class="section-meta">LATEST 100</span></div><div class="table-wrap"><table><thead><tr><th>AGENT</th><th>STATUS</th><th>STARTED</th><th>DURATION</th><th>INVOCATION ID</th></tr></thead><tbody id="invocations"><tr><td colspan="5" class="empty">Loading invocation history…</td></tr></tbody></table></div></section>
+    <footer>ROWBOAT AGENT RELIABILITY <span>Private local dashboard · Data from your SQLite collector</span></footer>
+  </main>
+  <script src="/app.js"></script>
+</body></html>

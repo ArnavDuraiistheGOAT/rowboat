@@ -358,6 +358,11 @@ export function useNavigation({
     void navigateToView({ type: 'spaces', orgId, view: 'agents' })
   }, [navigateToView])
 
+  /** The org-wide agent reliability dashboard. */
+  const openReliability = useCallback((orgId: string) => {
+    void navigateToView({ type: 'spaces', orgId, view: 'reliability' })
+  }, [navigateToView])
+
   /** The org chart (2026-12-01, "pods, org charts and tasks"). */
   const openChart = useCallback((orgId: string) => {
     void navigateToView({ type: 'spaces', orgId, view: 'chart' })
@@ -553,7 +558,7 @@ export function useNavigation({
     currentViewState, currentViewTitle, navigateToView, navigateToViewRef, navigateBack, navigateForward,
     canNavigateBack, canNavigateForward, navigateToFile, switchFileTab, closeFileTabs, openNoteFromEmail,
     openAssistantRun, openAssistant, openProjects, openEmailView, openBgTasksView, openAppsView, openAppsGrid,
-    openSpace, openBrowse, openActivity, openAgents, openChart, openSpaces, openMeetingsView, openCodeView,
+    openSpace, openBrowse, openActivity, openAgents, openReliability, openChart, openSpaces, openMeetingsView, openCodeView,
     appMode, selectAppMode,
   }
 }

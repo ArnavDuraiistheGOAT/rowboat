@@ -21,6 +21,7 @@ import { Button, IconButton, TextButton } from '@/components/kit/button'
 import { openServerDialog } from '@/lib/server-dialog'
 import { activitySectionOf, type ActivitySection, type OrgView } from '@/lib/spaces-navigation'
 import { AgentsView } from '@/components/spaces/agents-view'
+import { AgentReliabilityView } from '@/components/spaces/agent-reliability-view'
 import { FileColumn, TrashDialog, UploadFilesDialog } from '@/components/spaces/files-tab'
 import { folderOf } from '@/lib/spaces-files-browse'
 import { GeneralStream } from '@/components/spaces/general-stream'
@@ -148,7 +149,7 @@ const SpaceCalendarView = lazy(() => import('@/components/spaces/space-calendar-
 // Root view: the selected space (the org/space list lives in the app sidebar)
 // ---------------------------------------------------------------------------
 
-export function SpacesView({ selection, onSelect, onSwitchSpace, railSelection, onRailSelect, onOpenSession, onOpenMessage, onOpenActivity, onOpenBrowse, onOpenAgents, onOpenChart, active = true, accountMenu, searchAtTop = false, navigation }: {
+export function SpacesView({ selection, onSelect, onSwitchSpace, railSelection, onRailSelect, onOpenSession, onOpenMessage, onOpenActivity, onOpenBrowse, onOpenAgents, onOpenReliability, onOpenChart, active = true, accountMenu, searchAtTop = false, navigation }: {
     selection: SpaceSelection
     onSelect: (selection: SpaceSelection) => void
     /** Navigate to the destination and its rail together, without using the current space's selection. */
@@ -163,6 +164,7 @@ export function SpacesView({ selection, onSelect, onSwitchSpace, railSelection, 
     onOpenBrowse?: (orgId: string) => void
     /** Every agent in the org (2026-10-21). */
     onOpenAgents?: (orgId: string) => void
+    onOpenReliability?: (orgId: string) => void
     /** Your threads across the org, sessions among them (2026-11-05); absent = no row. */
     /** The org chart (2026-12-01), opened from a chart proposal's card; no longer a sidebar row (2026-12-07). */
     onOpenChart?: (orgId: string) => void
@@ -358,7 +360,7 @@ export function SpacesView({ selection, onSelect, onSwitchSpace, railSelection, 
                     else onSwitchSpace(selectedOrg.id, spaceId, { kind: 'discussions' })
                 }}
                 selectedThreadId={selectedSpace && railSelection.kind === 'thread' && railSelection.focus ? railSelection.rootMessageId : undefined}
-                onOpenAgents={onOpenAgents} agentsActive={selection?.view === 'agents'}
+                onOpenAgents={onOpenAgents} agentsActive={selection?.view === 'agents'} onOpenReliability={onOpenReliability} reliabilityActive={selection?.view === 'reliability'}
                 onOpenActivity={onOpenActivity} activityActive={activitySectionOf(selection?.view) !== null}
                 open={railPinned}
                 onTogglePin={toggleRailPin}
@@ -411,6 +413,11 @@ export function SpacesView({ selection, onSelect, onSwitchSpace, railSelection, 
                         .catch((err) => toast.error(err instanceof Error ? err.message : 'Could not open the conversation'))}
                     onOpenSpace={(spaceId) => onSwitchSpace(selectedOrg.id, spaceId)}
                     onOpenSpaceSettings={(spaceId) => onSwitchSpace(selectedOrg.id, spaceId, { kind: 'settings' })} />
+            ) : selection?.view === 'reliability' ? (
+                <AgentReliabilityView key={selectedOrg.id} org={selectedOrg} onPageChange={(page) => {
+                    if (page === 'agents') onOpenAgents?.(selectedOrg.id)
+                    else onOpenReliability?.(selectedOrg.id)
+                }} />
             ) : selection?.view === 'tasks' ? (
                 // The Activity page's Tasks tab (2026-12-19); it was the My tasks page, and its links land here.
                 <ActivityTasks key={selectedOrg.id} org={selectedOrg} active={active} tabs={activityTabs}
