@@ -8,6 +8,7 @@ import { Card } from '@/components/kit/card'
 import { SearchField } from '@/components/kit/search-field'
 import { AgentsDialog, type AgentsDialogStart } from '@/components/spaces/agents-dialog'
 import { isRetiredAgent } from '@/lib/spaces-direct'
+import { kindInfo } from '@/lib/agent-kinds'
 import { isConnectionMember } from '@x/shared/dist/spaces.js'
 import { EmptyState, LoadingState, Page, SectionTitle } from '@/components/kit/page'
 import { Segmented } from '@/components/kit/segmented'
@@ -262,7 +263,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                             <div className="min-w-0">
                                                 <p className="truncate text-sm font-medium">{agent.displayName}</p>
                                                 <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                                                    {(agent.agentKind ?? 'Agent').replace(/[-_]/g, ' ')} · {agent.ownerId ? `Added by ${names.get(agent.ownerId) ?? 'a workspace member'}` : 'Built-in'}
+                                                    {kindInfo(agent.agentKind ?? 'custom').label} · {agent.ownerId ? `Added by ${names.get(agent.ownerId) ?? 'a workspace member'}` : 'Built-in'}
                                                 </p>
                                             </div>
                                             <div className="flex shrink-0 items-center gap-2">
@@ -413,10 +414,10 @@ export function AgentReliabilityView({ org, onPageChange }: {
                         ) : <EmptyState title="No matching tasks" size="sm">Try another filter or search term.</EmptyState>}
                     </section>
 
-                    <div className="mt-6 flex items-start gap-2 rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground">
-                        <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                        <p>Data limitation: Harbor currently exposes up to its latest 100 invocations per space. This dashboard is a recent-activity snapshot, not lifetime analytics. Time to resolution includes queue time and is not pure agent execution time. Historical event storage, approval-decision reporting, task categories, and user feedback are not yet available through this view.</p>
-                    </div>
+                    <Card variant="soft" size="sm" className="mt-6 flex items-start gap-2">
+                        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                        <p className="text-xs text-muted-foreground">Data limitation: Harbor currently exposes up to its latest 100 invocations per space. This dashboard is a recent-activity snapshot, not lifetime analytics. Time to resolution includes queue time and is not pure agent execution time. Historical event storage, approval-decision reporting, task categories, and user feedback are not yet available through this view.</p>
+                    </Card>
                 </>
             )}
         </Page>
