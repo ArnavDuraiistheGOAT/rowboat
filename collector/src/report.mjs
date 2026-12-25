@@ -1,9 +1,11 @@
 import { createStore } from './store.mjs'
+import { getAgentReport } from './agent-report.mjs'
 
 const databasePath = process.env.DATABASE_PATH ?? './data/agent-reliability.sqlite'
 const store = createStore(databasePath)
 try {
   const report = store.report()
+  const agents = getAgentReport(databasePath)
   const seconds = (value) => value === null ? '—' : `${(value / 1000).toFixed(2)}s`
   console.log('\nROWBOAT AGENT RELIABILITY')
   console.log('------------------------')
@@ -18,7 +20,21 @@ try {
   console.log(`Median done duration:       ${seconds(report.medianDoneDurationMs)}`)
   console.log(`P90 done duration:          ${seconds(report.p90DoneDurationMs)}`)
   console.log(`Answer accuracy:            ${report.answerAccuracy === null ? 'Not measured' : (report.answerAccuracy * 100).toFixed(1) + '%'}`)
-  console.log('\n' + report.note + '\n')
+  console.log('\nPER-AGENT BREAKDOWN')
+  console.log('-------------------')
+  if (!agents.length) {
+    console.log('No agent invocations found.')
+  } else {
+    for (const agent of agents) {
+      console.log(`Agent ID:                   ${agent.agentId}`)
+      console.log(`Invocations:                ${agent.total}`)
+      console.log(`Done / Failed:              ${agent.done} / ${agent.failed}`)
+      console.log(`Operational success rate:   ${agent.successRate === null ? '—' : (agent.successRate * 100).toFixed(1) + '%'}`)
+      console.log(`Average done duration:      ${seconds(agent.averageDurationMs)}`)
+      console.log('')
+    }
+  }
+  console.log(report.note + '\n')
 } finally {
   store.close()
 }
