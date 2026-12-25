@@ -10,7 +10,9 @@ The organization-level **Agent reliability** page is available from the Spaces n
 - A searchable task-history table with filters for active, resolved, failed, cancelled, and refused outcomes.
 - Simple observations derived from the visible records.
 
-The page uses the existing `spaces:listInvocations` IPC/API rather than introducing a second source of truth.
+The page also includes a live workspace agent directory sourced from the organization roster. It includes active agents even when they have no invocation history, supports searching by agent name, kind, and owner, and opens each agent's existing Rowboat profile view through the same `AgentsDialog` flow used by the Agents page. It excludes removed/deactivated agents, retired system agents, and space-connection members, matching the actual Agents page.
+
+The page uses the existing `spaces:listInvocations` IPC/API rather than introducing a second source of truth. The public GitHub Pages preview is intentionally static sample data; it does not expose or fetch private workspace rosters or invocation records.
 
 ## Metric definitions
 
@@ -24,7 +26,7 @@ A successful invocation is not proof that its output is correct. This dashboard 
 
 ## Data and limitations
 
-Harbor persists the current invocation record in its database, but the space-listing API currently returns only the newest 100 records per space. The dashboard therefore represents a recent-activity snapshot, not lifetime analytics.
+Harbor persists the current invocation record in its database, but the space-listing API currently returns only the newest 100 records per space. The dashboard therefore represents a recent-activity snapshot, not lifetime analytics. The agent directory is organization-roster based, but invocation metrics cover only spaces the current member can access; the current implementation does not claim to include private direct-message spaces.
 
 The detailed invocation activity timeline is held in process memory and is not a durable event log. The current record also does not preserve every historical state transition as a separate analytics event. Consequently, exact per-phase durations, approval-decision rates, token/cost totals, task difficulty, and user satisfaction cannot be calculated reliably from this page yet.
 
