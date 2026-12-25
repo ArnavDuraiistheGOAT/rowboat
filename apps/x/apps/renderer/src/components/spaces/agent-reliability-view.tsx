@@ -15,7 +15,7 @@ type InvocationRow = {
 }
 
 type PageChoice = 'agents' | 'reliability'
-type Filter = 'all' | 'active' | 'resolved' | 'failed'
+type Filter = 'all' | 'active' | 'resolved' | 'failed' | 'cancelled' | 'refused'
 
 const ACTIVE = new Set<spaces.InvocationState>(['queued', 'pending', 'working', 'waiting'])
 const RESOLVED = new Set<spaces.InvocationState>(['done', 'failed', 'cancelled'])
@@ -177,6 +177,8 @@ export function AgentReliabilityView({ org, onPageChange }: {
         if (filter === 'active' && !ACTIVE.has(invocation.state)) return false
         if (filter === 'resolved' && !RESOLVED.has(invocation.state)) return false
         if (filter === 'failed' && invocation.state !== 'failed') return false
+        if (filter === 'cancelled' && invocation.state !== 'cancelled') return false
+        if (filter === 'refused' && invocation.state !== 'refused') return false
         const agentName = names.get(invocation.agentId) ?? ''
         const haystack = `${agentName} ${spaceName} ${invocation.id} ${invocation.state}`.toLowerCase()
         return haystack.includes(query.trim().toLowerCase())
@@ -328,6 +330,8 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                     { value: 'active', label: 'Active' },
                                     { value: 'resolved', label: 'Resolved' },
                                     { value: 'failed', label: 'Failed' },
+                                    { value: 'cancelled', label: 'Cancelled' },
+                                    { value: 'refused', label: 'Not delivered' },
                                 ]} />
                         </div>
                         {filteredRows.length > 0 ? (
