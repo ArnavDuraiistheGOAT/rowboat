@@ -33,6 +33,14 @@ In a second terminal, print the current report:
 npm run report
 ```
 
+## Agent directory and workspace coverage
+
+- The collector records invocations for every agent it sees in every configured space; it does not filter to one agent.
+- Add all readable space IDs to `ROWBOAT_SPACE_IDS` as a comma-separated list. The current configuration contains the `general` space only.
+- `agents.json` is the local name-to-ID directory used by the report. It currently contains the one registered agent found in the workspace directory check on 2026-12-25: **General Agent**. Newly observed invocation IDs are automatically included and shown as unresolved until their names are added to this file.
+- The directory file is intentionally separate from the API token. Update it when agents are added or renamed.
+- The current Harbor WebSocket protocol stream supplies invocation agent IDs, but does not itself provide a complete organization-wide agent directory or a list of all spaces. The collector therefore does not claim it has independently discovered agents or spaces outside the configured directory and space IDs.
+
 ## What it records
 
 - Durable space events keyed by `spaceId + offset`, with idempotent replay.
