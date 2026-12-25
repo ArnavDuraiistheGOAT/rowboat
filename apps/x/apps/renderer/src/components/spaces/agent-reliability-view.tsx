@@ -140,7 +140,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
             if (invocation.state === 'refused') { item.refused += 1; refused += 1 }
             if (invocation.state === 'waiting') { item.waiting += 1; waiting += 1 }
             if (ACTIVE.has(invocation.state)) { item.active += 1; active += 1 }
-            if (isResolved(invocation.state)) {
+            if (RESOLVED.has(invocation.state)) {
                 item.resolved += 1
                 const duration = elapsedMs(invocation)
                 if (duration !== null) { item.elapsed += duration; item.elapsedCount += 1; elapsedTotal += duration; elapsedCount += 1 }
