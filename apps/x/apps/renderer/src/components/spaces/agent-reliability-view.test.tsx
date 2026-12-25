@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ReactNode } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { spaces } from '@x/shared'
 import { AgentReliabilityView } from './agent-reliability-view'
@@ -8,7 +9,7 @@ vi.mock('@/hooks/use-space-members', () => ({
 }))
 
 vi.mock('recharts', () => ({
-    ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+    ResponsiveContainer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
     BarChart: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
     CartesianGrid: () => null,
     Tooltip: () => null,
