@@ -173,7 +173,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
 
     const filteredRows = useMemo(() => rows.filter(({ invocation, spaceName }) => {
         if (filter === 'active' && !ACTIVE.has(invocation.state)) return false
-        if (filter === 'resolved' && !TERMINAL.has(invocation.state)) return false
+        if (filter === 'resolved' && !RESOLVED.has(invocation.state)) return false
         if (filter === 'failed' && invocation.state !== 'failed') return false
         const agentName = names.get(invocation.agentId) ?? ''
         const haystack = `${agentName} ${spaceName} ${invocation.id} ${invocation.state}`.toLowerCase()
@@ -341,7 +341,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                                     <span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs">{stateLabel(invocation.state)}</span>
                                                 </td>
                                                 <td className="px-4 py-3 text-muted-foreground">{formatDate(invocation.createdAt)}</td>
-                                                <td className="px-4 py-3 text-right tabular-nums">{TERMINAL.has(invocation.state) ? formatDuration(elapsedMs(invocation)) : 'In progress'}</td>
+                                                <td className="px-4 py-3 text-right tabular-nums">{RESOLVED.has(invocation.state) ? formatDuration(elapsedMs(invocation)) : invocation.state === 'refused' ? 'Not delivered' : 'In progress'}</td>
                                             </tr>
                                         ))}
                                     </tbody>
