@@ -3,7 +3,12 @@ import { Activity, AlertTriangle, CheckCircle2, Clock3, RefreshCw, XCircle } fro
 import type { spaces } from '@x/shared'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts'
 import { Button } from '@/components/kit/button'
+import { Badge } from '@/components/kit/badge'
 import { Card } from '@/components/kit/card'
+import { SearchField } from '@/components/kit/search-field'
+import { AgentsDialog, type AgentsDialogStart } from '@/components/spaces/agents-dialog'
+import { isRetiredAgent } from '@/lib/spaces-direct'
+import { isConnectionMember } from '@x/shared/dist/spaces.js'
 import { EmptyState, LoadingState, Page, SectionTitle } from '@/components/kit/page'
 import { Segmented } from '@/components/kit/segmented'
 import { useOrgRoster } from '@/hooks/use-space-members'
@@ -82,6 +87,8 @@ export function AgentReliabilityView({ org, onPageChange }: {
     const [error, setError] = useState<string | null>(null)
     const [filter, setFilter] = useState<Filter>('all')
     const [query, setQuery] = useState('')
+    const [agentQuery, setAgentQuery] = useState('')
+    const [agentDialog, setAgentDialog] = useState<AgentsDialogStart | null>(null)
 
     const load = useCallback(async () => {
         setLoading(true)
@@ -119,6 +126,14 @@ export function AgentReliabilityView({ org, onPageChange }: {
     useEffect(() => { void load() }, [load])
 
     const names = useMemo(() => new Map(roster.map((member) => [member.id, member.displayName])), [roster])
+    // Match the real Agents page: active org agents only, excluding retired system agents and space connections.
+    const directoryAgents = useMemo(() => roster
+        .filter((member) => member.kind === 'agent' && !member.removedAt && !member.deactivatedAt && !isRetiredAgent(member) && !isConnectionMember(member))
+        .sort((a, b) => a.displayName.localeCompare(b.displayName)), [roster])
+    const visibleAgents = useMemo(() => {
+        const needle = agentQuery.trim().toLowerCase()
+        return directoryAgents.filter((agent) => `${agent.displayName} ${agent.agentKind ?? ''} ${names.get(agent.ownerId ?? '') ?? ''}`.toLowerCase().includes(needle))
+    }, [directoryAgents, agentQuery, names])
     const stats = useMemo(() => {
         const byAgent = new Map<string, { total: number; done: number; failed: number; cancelled: number; refused: number; waiting: number; active: number; resolved: number; elapsed: number; elapsedCount: number }>()
         let done = 0
@@ -231,6 +246,41 @@ export function AgentReliabilityView({ org, onPageChange }: {
                         <Metric label="Currently waiting" value={String(stats.waiting)} detail={`${stats.active} active or queued overall`} icon={Clock3} />
                     </div>
 
+                    <section aria-label="Agent directory" className="mt-7">
+                        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                            <div>
+                                <SectionTitle size="md">Workspace agents</SectionTitle>
+                                <p className="mt-1 text-sm text-muted-foreground">All active agents in this organization, including agents with no recorded invocations.</p>
+                            </div>
+                            <SearchField value={agentQuery} onChange={(event) => setAgentQuery(event.target.value)} onClear={() => setAgentQuery('')} placeholder="Search agents…" size="md" className="max-w-xs" />
+                        </div>
+                        <Card variant="outline" size="none">
+                            {visibleAgents.length > 0 ? (
+                                <ul className="divide-y">
+                                    {visibleAgents.map((agent) => (
+                                        <li key={agent.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                                            <div className="min-w-0">
+                                                <p className="truncate text-sm font-medium">{agent.displayName}</p>
+                                                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                                    {(agent.agentKind ?? 'Agent').replace(/[-_]/g, ' ')} · {agent.ownerId ? `Added by ${names.get(agent.ownerId) ?? 'a workspace member'}` : 'Built-in'}
+                                                </p>
+                                            </div>
+                                            <div className="flex shrink-0 items-center gap-2">
+                                                <Badge variant="outline" size="md">{agent.personal ? 'Personal' : 'Shared'}</Badge>
+                                                <Button size="sm" variant="outline" onClick={() => setAgentDialog({ name: 'agent', agentId: agent.id })}>Open profile</Button>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <EmptyState title={directoryAgents.length === 0 ? 'No active agents in this organization' : 'No matching agents'} size="sm">
+                                    {directoryAgents.length === 0 ? 'Agents added to this organization will appear here.' : 'Try a different agent name, type, or owner.'}
+                                </EmptyState>
+                            )}
+                        </Card>
+                        <AgentsDialog org={org} open={agentDialog !== null} onOpenChange={(open) => { if (!open) setAgentDialog(null) }} start={agentDialog ?? undefined} />
+                    </section>
+
                     <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.9fr)]">
                         <Card variant="outline" size="lg">
                             <SectionTitle size="sm">Invocations by agent</SectionTitle>
@@ -240,8 +290,8 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                     <ResponsiveContainer width="100%" height="100%">
                                         <BarChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 8 }}>
                                             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
-                                            <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} />
-                                            <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                                            <XAxis dataKey="name" tick={{}} interval={0} />
+                                            <YAxis allowDecimals={false} tick={{}} />
                                             <ChartTooltip />
                                             <Bar dataKey="completed" name="Completed" stackId="a" fill="var(--chart-2)" radius={[0, 0, 0, 0]} />
                                             <Bar dataKey="failed" name="Failed" stackId="a" fill="var(--chart-5)" />
@@ -281,7 +331,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
                             </div>
                         </div>
                         {stats.agentRows.length > 0 ? (
-                            <div className="mt-3 overflow-x-auto rounded-lg border">
+                            <Card variant="outline" size="none" className="mt-3 overflow-x-auto">
                                 <table className="w-full min-w-[620px] text-left text-sm">
                                     <thead className="bg-muted/50 text-xs text-muted-foreground">
                                         <tr>
@@ -310,7 +360,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                         ))}
                                     </tbody>
                                 </table>
-                            </div>
+                            </Card>
                         ) : <EmptyState title="No agents to compare" size="sm" />}
                     </section>
 
@@ -320,8 +370,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                 <SectionTitle size="md">Task history</SectionTitle>
                                 <p className="mt-1 text-sm text-muted-foreground">Invocation records from the spaces you can access.</p>
                             </div>
-                            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search agents, spaces, IDs…" aria-label="Search task history"
-                                className="h-9 w-full max-w-xs rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                            <SearchField value={query} onChange={(event) => setQuery(event.target.value)} onClear={() => setQuery('')} placeholder="Search agents, spaces, IDs…" aria-label="Search task history" className="max-w-xs" />
                         </div>
                         <div className="mt-3">
                             <Segmented label="Filter history" value={filter} onChange={(value) => setFilter(value as Filter)}
@@ -335,7 +384,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                 ]} />
                         </div>
                         {filteredRows.length > 0 ? (
-                            <div className="mt-3 overflow-x-auto rounded-lg border">
+                            <Card variant="outline" size="none" className="mt-3 overflow-x-auto">
                                 <table className="w-full min-w-[680px] text-left text-sm">
                                     <thead className="bg-muted/50 text-xs text-muted-foreground">
                                         <tr>
@@ -349,10 +398,10 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                     <tbody className="divide-y">
                                         {filteredRows.map(({ invocation, spaceName }) => (
                                             <tr key={invocation.id}>
-                                                <td className="px-4 py-3"><div className="font-medium">{names.get(invocation.agentId) ?? 'Agent no longer in roster'}</div><div className="mt-0.5 font-mono text-[11px] text-muted-foreground">{invocation.id}</div></td>
+                                                <td className="px-4 py-3"><div className="font-medium">{names.get(invocation.agentId) ?? 'Agent no longer in roster'}</div><div className="mt-0.5 font-mono text-xs text-muted-foreground">{invocation.id}</div></td>
                                                 <td className="px-4 py-3 text-muted-foreground">{spaceName}</td>
                                                 <td className="px-4 py-3">
-                                                    <span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs">{stateLabel(invocation.state)}</span>
+                                                    <Badge variant="neutral" size="md">{stateLabel(invocation.state)}</Badge>
                                                 </td>
                                                 <td className="px-4 py-3 text-muted-foreground">{formatDate(invocation.createdAt)}</td>
                                                 <td className="px-4 py-3 text-right tabular-nums">{invocation.state === 'refused' ? 'Not delivered' : RESOLVED.has(invocation.state) ? formatDuration(elapsedMs(invocation)) : 'In progress'}</td>
@@ -360,7 +409,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                         ))}
                                     </tbody>
                                 </table>
-                            </div>
+                            </Card>
                         ) : <EmptyState title="No matching tasks" size="sm">Try another filter or search term.</EmptyState>}
                     </section>
 
