@@ -89,7 +89,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
     const [query, setQuery] = useState('')
 
     const load = useCallback(async () => {
-        setLoading((current) => current && rows.length === 0)
+        setLoading(true)
         setRefreshing(true)
         setError(null)
         const collected: InvocationRow[] = []
@@ -119,7 +119,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
             : null)
         setLoading(false)
         setRefreshing(false)
-    }, [org.id, org.spaces, rows.length])
+    }, [org.id, org.spaces])
 
     useEffect(() => { void load() }, [load])
 
