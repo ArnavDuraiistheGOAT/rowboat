@@ -2717,7 +2717,7 @@ function App() {
     currentViewState, currentViewTitle, navigateToView, navigateToViewRef, navigateBack, navigateForward,
     canNavigateBack, canNavigateForward, navigateToFile, switchFileTab, closeFileTabs, openNoteFromEmail,
     openAssistantRun, openAssistant, openProjects, openEmailView, openBgTasksView, openAppsView, openAppsGrid,
-    openSpace, openBrowse, openActivity, openAgents, openChart, openSpaces, openMeetingsView, openCodeView,
+    openSpace, openBrowse, openActivity, openAgents, openReliability, openChart, openSpaces, openMeetingsView, openCodeView,
     appMode, selectAppMode,
   } = navigation
 
