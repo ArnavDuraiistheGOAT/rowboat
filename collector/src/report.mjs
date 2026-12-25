@@ -7,7 +7,7 @@ try {
   const report = store.report()
   const agents = getAgentReport(databasePath)
   const seconds = (value) => value === null ? '—' : `${(value / 1000).toFixed(2)}s`
-  console.log('\nROWBOAT AGENT RELIABILITY')
+  console.log('\\nROWBOAT AGENT RELIABILITY')
   console.log('------------------------')
   console.log(`Recorded invocations:       ${report.total}`)
   console.log(`Done:                       ${report.done}`)
@@ -20,12 +20,13 @@ try {
   console.log(`Median done duration:       ${seconds(report.medianDoneDurationMs)}`)
   console.log(`P90 done duration:          ${seconds(report.p90DoneDurationMs)}`)
   console.log(`Answer accuracy:            ${report.answerAccuracy === null ? 'Not measured' : (report.answerAccuracy * 100).toFixed(1) + '%'}`)
-  console.log('\nPER-AGENT BREAKDOWN')
-  console.log('-------------------')
+  console.log('\\nAGENT DIRECTORY & PERFORMANCE')
+  console.log('------------------------------')
   if (!agents.length) {
-    console.log('No agent invocations found.')
+    console.log('No agents found in the directory or invocation history.')
   } else {
     for (const agent of agents) {
+      console.log(`Agent:                      ${agent.name}`)
       console.log(`Agent ID:                   ${agent.agentId}`)
       console.log(`Invocations:                ${agent.total}`)
       console.log(`Done / Failed:              ${agent.done} / ${agent.failed}`)
@@ -34,7 +35,7 @@ try {
       console.log('')
     }
   }
-  console.log(report.note + '\n')
+  console.log(report.note + '\\n')
 } finally {
   store.close()
 }
