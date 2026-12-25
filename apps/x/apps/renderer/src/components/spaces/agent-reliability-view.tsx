@@ -120,10 +120,11 @@ export function AgentReliabilityView({ org, onPageChange }: {
 
     const names = useMemo(() => new Map(roster.map((member) => [member.id, member.displayName])), [roster])
     const stats = useMemo(() => {
-        const byAgent = new Map<string, { total: number; done: number; failed: number; waiting: number; active: number; resolved: number; elapsed: number; elapsedCount: number }>()
+        const byAgent = new Map<string, { total: number; done: number; failed: number; cancelled: number; refused: number; waiting: number; active: number; resolved: number; elapsed: number; elapsedCount: number }>()
         let done = 0
         let failed = 0
         let cancelled = 0
+        let refused = 0
         let waiting = 0
         let active = 0
         let elapsedTotal = 0
@@ -131,11 +132,12 @@ export function AgentReliabilityView({ org, onPageChange }: {
 
         for (const row of rows) {
             const invocation = row.invocation
-            const item = byAgent.get(invocation.agentId) ?? { total: 0, done: 0, failed: 0, waiting: 0, active: 0, resolved: 0, elapsed: 0, elapsedCount: 0 }
+            const item = byAgent.get(invocation.agentId) ?? { total: 0, done: 0, failed: 0, cancelled: 0, refused: 0, waiting: 0, active: 0, resolved: 0, elapsed: 0, elapsedCount: 0 }
             item.total += 1
             if (invocation.state === 'done') { item.done += 1; done += 1 }
             if (invocation.state === 'failed') { item.failed += 1; failed += 1 }
-            if (invocation.state === 'cancelled') cancelled += 1
+            if (invocation.state === 'cancelled') { item.cancelled += 1; cancelled += 1 }
+            if (invocation.state === 'refused') { item.refused += 1; refused += 1 }
             if (invocation.state === 'waiting') { item.waiting += 1; waiting += 1 }
             if (ACTIVE.has(invocation.state)) { item.active += 1; active += 1 }
             if (isResolved(invocation.state)) {
@@ -160,6 +162,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
             done,
             failed,
             cancelled,
+            refused,
             waiting,
             active,
             resolved,
@@ -184,6 +187,8 @@ export function AgentReliabilityView({ org, onPageChange }: {
         completed: agent.done,
         failed: agent.failed,
         waiting: agent.waiting,
+        cancelled: agent.cancelled,
+        refused: agent.refused,
     }))
 
     const insights: string[] = []
@@ -220,14 +225,14 @@ export function AgentReliabilityView({ org, onPageChange }: {
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                         <Metric label="Recorded invocations" value={String(stats.total)} detail="Latest available records" icon={Activity} />
                         <Metric label="Completion rate" value={stats.completionRate === null ? '—' : `${Math.round(stats.completionRate * 100)}%`} detail={`${stats.done} completed of ${stats.resolved} resolved`} icon={CheckCircle2} />
-                        <Metric label="Failure rate" value={stats.failureRate === null ? '—' : `${Math.round(stats.failureRate * 100)}%`} detail={`${stats.failed} failed · ${stats.cancelled} cancelled`} icon={XCircle} />
+                        <Metric label="Failure rate" value={stats.failureRate === null ? '—' : `${Math.round(stats.failureRate * 100)}%`} detail={`${stats.failed} failed · ${stats.cancelled} cancelled · ${stats.refused} refused`} icon={XCircle} />
                         <Metric label="Currently waiting" value={String(stats.waiting)} detail={`${stats.active} active or queued overall`} icon={Clock3} />
                     </div>
 
                     <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.9fr)]">
                         <Card variant="outline" size="lg">
                             <SectionTitle size="sm">Invocations by agent</SectionTitle>
-                            <p className="mt-1 text-xs text-muted-foreground">Completed, failed, and currently waiting records.</p>
+                            <p className="mt-1 text-xs text-muted-foreground">Completed, failed, cancelled, refused, and waiting records.</p>
                             {chartData.length > 0 ? (
                                 <div className="mt-4 h-64 w-full">
                                     <ResponsiveContainer width="100%" height="100%">
@@ -238,7 +243,9 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                             <ChartTooltip />
                                             <Bar dataKey="completed" name="Completed" stackId="a" fill="var(--chart-2)" radius={[0, 0, 0, 0]} />
                                             <Bar dataKey="failed" name="Failed" stackId="a" fill="var(--chart-5)" />
-                                            <Bar dataKey="waiting" name="Waiting" stackId="a" fill="var(--chart-3)" radius={[3, 3, 0, 0]} />
+                                            <Bar dataKey="waiting" name="Waiting" stackId="a" fill="var(--chart-3)" />
+                                            <Bar dataKey="cancelled" name="Cancelled" stackId="a" fill="var(--chart-4)" />
+                                            <Bar dataKey="refused" name="Not delivered" stackId="a" fill="var(--chart-1)" radius={[3, 3, 0, 0]} />
                                         </BarChart>
                                     </ResponsiveContainer>
                                 </div>
@@ -280,6 +287,8 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                             <th className="px-4 py-3 text-right font-medium">Invocations</th>
                                             <th className="px-4 py-3 text-right font-medium">Completed</th>
                                             <th className="px-4 py-3 text-right font-medium">Failed</th>
+                                            <th className="px-4 py-3 text-right font-medium">Cancelled</th>
+                                            <th className="px-4 py-3 text-right font-medium">Refused</th>
                                             <th className="px-4 py-3 text-right font-medium">Completion</th>
                                             <th className="px-4 py-3 text-right font-medium">Avg. resolution</th>
                                         </tr>
@@ -291,6 +300,8 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                                 <td className="px-4 py-3 text-right tabular-nums">{agent.total}</td>
                                                 <td className="px-4 py-3 text-right tabular-nums">{agent.done}</td>
                                                 <td className="px-4 py-3 text-right tabular-nums">{agent.failed}</td>
+                                                <td className="px-4 py-3 text-right tabular-nums">{agent.cancelled}</td>
+                                                <td className="px-4 py-3 text-right tabular-nums">{agent.refused}</td>
                                                 <td className="px-4 py-3 text-right tabular-nums">{agent.completionRate === null ? '—' : `${Math.round(agent.completionRate * 100)}%`}</td>
                                                 <td className="px-4 py-3 text-right tabular-nums">{formatDuration(agent.averageMs)}</td>
                                             </tr>
@@ -340,7 +351,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                                     <span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs">{stateLabel(invocation.state)}</span>
                                                 </td>
                                                 <td className="px-4 py-3 text-muted-foreground">{formatDate(invocation.createdAt)}</td>
-                                                <td className="px-4 py-3 text-right tabular-nums">{RESOLVED.has(invocation.state) ? formatDuration(elapsedMs(invocation)) : invocation.state === 'refused' ? 'Not delivered' : 'In progress'}</td>
+                                                <td className="px-4 py-3 text-right tabular-nums">{invocation.state === 'refused' ? 'Not delivered' : RESOLVED.has(invocation.state) ? formatDuration(elapsedMs(invocation)) : 'In progress'}</td>
                                             </tr>
                                         ))}
                                     </tbody>
