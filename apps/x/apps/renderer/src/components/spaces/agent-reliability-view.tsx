@@ -334,7 +334,7 @@ export function AgentReliabilityView({ org, onPageChange }: {
                                     <tbody className="divide-y">
                                         {filteredRows.map(({ invocation, spaceName }) => (
                                             <tr key={invocation.id}>
-                                                <td className="px-4 py-3 font-medium">{names.get(invocation.agentId) ?? 'Agent no longer in roster'}</td>
+                                                <td className="px-4 py-3"><div className="font-medium">{names.get(invocation.agentId) ?? 'Agent no longer in roster'}</div><div className="mt-0.5 font-mono text-[11px] text-muted-foreground">{invocation.id}</div></td>
                                                 <td className="px-4 py-3 text-muted-foreground">{spaceName}</td>
                                                 <td className="px-4 py-3">
                                                     <span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs">{stateLabel(invocation.state)}</span>
