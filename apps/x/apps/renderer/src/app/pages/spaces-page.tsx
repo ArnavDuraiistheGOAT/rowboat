@@ -19,12 +19,13 @@ type SpacesPageProps = {
   openSpace: ReturnType<typeof useNavigation>['openSpace']
   openBrowse: ReturnType<typeof useNavigation>['openBrowse']
   openAgents: ReturnType<typeof useNavigation>['openAgents']
+  openReliability: ReturnType<typeof useNavigation>['openReliability']
   openChart: ReturnType<typeof useNavigation>['openChart']
   openActivity: ReturnType<typeof useNavigation>['openActivity']
   openAssistantRun: ReturnType<typeof useNavigation>['openAssistantRun']
 }
 
-export function SpacesPage({ active, setMenuSettings, spaceSelection, selectSpace, railSelection, setRailSelection, navigateToView, openSpace, openBrowse, openAgents, openChart, openActivity, openAssistantRun }: SpacesPageProps) {
+export function SpacesPage({ active, setMenuSettings, spaceSelection, selectSpace, railSelection, setRailSelection, navigateToView, openSpace, openBrowse, openAgents, openReliability, openChart, openActivity, openAssistantRun }: SpacesPageProps) {
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       <SpacesView
@@ -45,6 +46,7 @@ export function SpacesPage({ active, setMenuSettings, spaceSelection, selectSpac
         onOpenMessage={(target) => void navigateToView({ type: 'spaces', ...target })}
         onOpenBrowse={openBrowse}
         onOpenAgents={openAgents}
+        onOpenReliability={openReliability}
         onOpenChart={openChart}
         onOpenActivity={openActivity}
         onOpenSession={openAssistantRun}
