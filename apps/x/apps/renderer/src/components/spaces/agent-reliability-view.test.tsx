@@ -40,6 +40,7 @@ const rows = [
     invocation('done-1', 'agent-1', 'done', 30),
     invocation('done-2', 'agent-1', 'done', 60),
     invocation('failed-1', 'agent-2', 'failed', 45),
+    invocation('cancelled-1', 'agent-2', 'cancelled', 20),
     invocation('waiting-1', 'agent-2', 'waiting', 10),
     invocation('refused-1', 'agent-2', 'refused', 0),
 ]
@@ -61,11 +62,13 @@ describe('AgentReliabilityView', () => {
     it('calculates completion and failure rates from resolved invocations only', async () => {
         render(<AgentReliabilityView org={org} onPageChange={vi.fn()} />)
 
-        await waitFor(() => expect(screen.getByText('67%')).toBeInTheDocument())
-        expect(screen.getByText('33%')).toBeInTheDocument()
-        expect(screen.getByText('5')).toBeInTheDocument()
+        await waitFor(() => expect(screen.getByText('50%')).toBeInTheDocument())
+        expect(screen.getByText('25%')).toBeInTheDocument()
+        expect(screen.getByText('6')).toBeInTheDocument()
+        expect(screen.getByText('Cancelled')).toBeInTheDocument()
         expect(screen.getByText('Currently waiting')).toBeInTheDocument()
         expect(screen.getByText('Not delivered')).toBeInTheDocument()
+        expect(screen.getByText('cancelled-1')).toBeInTheDocument()
     })
 
     it('filters history without treating refused invocations as resolved', async () => {
