@@ -4,7 +4,7 @@ import type { spaces } from '@x/shared'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts'
 import { Button } from '@/components/kit/button'
 import { Card } from '@/components/kit/card'
-import { EmptyState, ErrorState, LoadingState, Page, SectionTitle } from '@/components/kit/page'
+import { EmptyState, LoadingState, Page, SectionTitle } from '@/components/kit/page'
 import { Segmented } from '@/components/kit/segmented'
 import { useOrgRoster } from '@/hooks/use-space-members'
 import type { OrgWithSpaces } from '@/hooks/use-spaces'
@@ -20,10 +20,6 @@ type Filter = 'all' | 'active' | 'resolved' | 'failed'
 const TERMINAL = new Set<spaces.InvocationState>(['done', 'failed', 'cancelled', 'refused'])
 const ACTIVE = new Set<spaces.InvocationState>(['queued', 'pending', 'working', 'waiting'])
 const RESOLVED = new Set<spaces.InvocationState>(['done', 'failed', 'cancelled'])
-
-function isResolved(state: spaces.InvocationState): boolean {
-    return RESOLVED.has(state)
-}
 
 function elapsedMs(invocation: spaces.Invocation): number | null {
     const start = Date.parse(invocation.createdAt)
