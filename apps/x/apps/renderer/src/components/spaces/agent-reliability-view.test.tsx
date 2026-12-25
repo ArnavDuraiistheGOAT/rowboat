@@ -5,7 +5,15 @@ import type { spaces } from '@x/shared'
 import { AgentReliabilityView } from './agent-reliability-view'
 
 vi.mock('@/hooks/use-space-members', () => ({
-    useOrgRoster: () => [{ id: 'agent-1', displayName: 'Atlas' }, { id: 'agent-2', displayName: 'Nova' }],
+    useOrgRoster: () => [
+        { id: 'agent-1', displayName: 'Atlas', kind: 'agent', agentKind: 'hermes', ownerId: 'owner-1', personal: false },
+        { id: 'agent-2', displayName: 'Nova', kind: 'agent', agentKind: 'codex', ownerId: 'owner-2', personal: true },
+    ],
+}))
+
+vi.mock('@/components/spaces/agents-dialog', () => ({
+    AgentsDialog: ({ open, start }: { open: boolean; start?: { agentId?: string } }) =>
+        open ? <div role="dialog">Agent profile {start?.agentId}</div> : null,
 }))
 
 vi.mock('recharts', () => ({
@@ -65,7 +73,7 @@ describe('AgentReliabilityView', () => {
         await waitFor(() => expect(screen.getByText('50%')).toBeInTheDocument())
         expect(screen.getByText('25%')).toBeInTheDocument()
         expect(screen.getByText('6')).toBeInTheDocument()
-        expect(screen.getByText('Cancelled')).toBeInTheDocument()
+        expect(screen.getAllByText('Cancelled').length).toBeGreaterThan(0)
         expect(screen.getByText('Currently waiting')).toBeInTheDocument()
         expect(screen.getByText('Not delivered')).toBeInTheDocument()
         expect(screen.getByText('cancelled-1')).toBeInTheDocument()
@@ -95,6 +103,19 @@ describe('AgentReliabilityView', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Not delivered' }))
         expect(screen.getByText('refused-1')).toBeInTheDocument()
         expect(screen.queryByText('cancelled-1')).not.toBeInTheDocument()
+    })
+
+    it('lists active workspace agents without invocation history and opens their real profile view', async () => {
+        invoke.mockResolvedValue({ invocations: [] })
+        render(<AgentReliabilityView org={{ ...org, spaces: [] }} onPageChange={vi.fn()} />)
+
+        expect(await screen.findByText('Atlas')).toBeInTheDocument()
+        expect(screen.getByText('Nova')).toBeInTheDocument()
+        fireEvent.change(screen.getByRole('textbox', { name: 'Search agents…' }), { target: { value: 'nova' } })
+        expect(screen.getByText('Nova')).toBeInTheDocument()
+        expect(screen.queryByText('Atlas')).not.toBeInTheDocument()
+        fireEvent.click(screen.getByRole('button', { name: 'Open profile' }))
+        expect(screen.getByRole('dialog')).toHaveTextContent('Agent profile agent-2')
     })
 
     it('shows a useful empty state when no invocations exist', async () => {
