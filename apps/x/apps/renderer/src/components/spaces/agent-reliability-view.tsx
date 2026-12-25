@@ -17,7 +17,6 @@ type InvocationRow = {
 type PageChoice = 'agents' | 'reliability'
 type Filter = 'all' | 'active' | 'resolved' | 'failed'
 
-const TERMINAL = new Set<spaces.InvocationState>(['done', 'failed', 'cancelled', 'refused'])
 const ACTIVE = new Set<spaces.InvocationState>(['queued', 'pending', 'working', 'waiting'])
 const RESOLVED = new Set<spaces.InvocationState>(['done', 'failed', 'cancelled'])
 
@@ -51,7 +50,7 @@ function Metric({ label, value, detail, icon: Icon }: {
     label: string
     value: string
     detail: string
-    icon: ComponentType<{ className?: string }>
+    icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
 }) {
     return (
         <Card variant="soft" size="md">
