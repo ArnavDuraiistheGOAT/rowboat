@@ -84,6 +84,19 @@ describe('AgentReliabilityView', () => {
         })
     })
 
+    it('filters cancelled and refused outcomes independently', async () => {
+        render(<AgentReliabilityView org={org} onPageChange={vi.fn()} />)
+
+        await screen.findByText('refused-1')
+        fireEvent.click(screen.getByRole('button', { name: 'Cancelled' }))
+        expect(screen.getByText('cancelled-1')).toBeInTheDocument()
+        expect(screen.queryByText('refused-1')).not.toBeInTheDocument()
+
+        fireEvent.click(screen.getByRole('button', { name: 'Not delivered' }))
+        expect(screen.getByText('refused-1')).toBeInTheDocument()
+        expect(screen.queryByText('cancelled-1')).not.toBeInTheDocument()
+    })
+
     it('shows a useful empty state when no invocations exist', async () => {
         invoke.mockResolvedValue({ invocations: [] })
         render(<AgentReliabilityView org={{ ...org, spaces: [] }} onPageChange={vi.fn()} />)
