@@ -1,0 +1,17 @@
+{
+  "name": "rowboat-agent-reliability-collector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.mjs",
+    "report": "node --env-file-if-exists=.env src/report.mjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "ws": "^8.18.3"
+  }
+}
