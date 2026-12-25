@@ -65,8 +65,31 @@ The response-message association is heuristic: same space, agent, thread, and in
 - Ephemeral invocation states are reconciled from the invocation snapshot endpoint. That endpoint is still a bounded recent snapshot, so it is not a replacement for the durable event log.
 - WebSocket ping/pong is handled by `ws`; the collector also applies a 45-second traffic watchdog.
 
+
+## Local website dashboard
+
+The repository includes a local dashboard backed by the same SQLite database. It does not need a separate database, hosted service, or browser-side Rowboat token.
+
+Keep the collector running in one terminal:
+
+```bash
+npm start
+```
+
+In a second terminal, from `collector/`, start the dashboard:
+
+```bash
+npm run dev
+```
+
+Open **http://127.0.0.1:4173**. The dashboard refreshes its read-only API every 10 seconds. It shows workspace totals, status distribution, duration benchmarks, the local agent directory, and recent invocations.
+
+The server binds to `127.0.0.1` by default so it is accessible only from your computer. Set `PORT` to change the port. The dashboard API never returns the Rowboat token. The API exposes response text stored in the local database, so keep the dashboard on your trusted computer.
+
+The website is an initial local dashboard. It does not discover additional Rowboat spaces or organization agents by itself; add accessible space IDs to `ROWBOAT_SPACE_IDS` and maintain `agents.json` as described above.
+
 ## Privacy and deployment
 
 Message bodies and agent responses are stored locally in SQLite. Treat the database as potentially sensitive workspace data. The collector logs event types and IDs, not message bodies or tokens.
 
-This first version is a local collector, not a hosted multi-user analytics service and not yet wired into the Rowboat renderer's dashboard. Keep it running on a trusted machine to collect future activity. A later integration can expose an authenticated read-only API and connect the dashboard to it.
+This is a local-first collector and dashboard, not a hosted multi-user analytics service. Keep both processes running on a trusted machine to collect and view activity.
